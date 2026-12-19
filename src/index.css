@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-creme-100 text-cafe-900 font-sans antialiased dark:bg-cafe-950 dark:text-creme-100; }
+  input, select, textarea { font-size: 16px; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl bg-white/80 shadow-[0_1px_2px_rgba(60,40,20,.06),0_8px_24px_-12px_rgba(60,40,20,.18)] ring-1 ring-creme-300/70 dark:bg-cafe-900 dark:ring-cafe-700/60 dark:shadow-none; }
+  .titulo { @apply font-serif font-semibold tracking-wide; }
+  .rotulo { @apply text-[11px] font-semibold uppercase tracking-[.14em] text-ouro-600 dark:text-ouro-400; }
+  .campo { @apply w-full rounded-xl border border-creme-300 bg-white px-3 py-2.5 outline-none transition focus:border-ouro-400 focus:ring-2 focus:ring-ouro-300/40 dark:border-cafe-700 dark:bg-cafe-800 dark:text-creme-100; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:opacity-40 disabled:active:scale-100; }
+  .btn-ouro { @apply btn bg-gradient-to-b from-ouro-400 to-ouro-600 text-white shadow-sm shadow-ouro-700/30 hover:brightness-105; }
+  .btn-claro { @apply btn bg-creme-200 text-cafe-800 hover:bg-creme-300 dark:bg-cafe-800 dark:text-creme-100 dark:hover:bg-cafe-700; }
+  .btn-perigo { @apply btn bg-red-600/10 text-red-700 hover:bg-red-600/20 dark:text-red-400; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition border-creme-300 bg-white dark:border-cafe-700 dark:bg-cafe-800; }
+  .chip-on { @apply border-ouro-500 bg-ouro-50 text-ouro-700 dark:bg-ouro-700/25 dark:text-ouro-300; }
+  .linha-ouro { @apply h-px bg-gradient-to-r from-transparent via-ouro-400/70 to-transparent; }
+}
+
+.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 0.5rem); }
+.sem-scroll::-webkit-scrollbar { display: none; }
+.sem-scroll { scrollbar-width: none; }
+@keyframes sobe { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes surge { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.anim-sobe { animation: sobe .22s cubic-bezier(.2,.8,.2,1); }
+.anim-surge { animation: surge .2s ease-out; }
