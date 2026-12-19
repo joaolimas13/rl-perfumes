@@ -1,4 +1,4 @@
-import { db, agora, gerarSku, movimentar, registrarVenda, type Produto, type TipoVariacao, type FormaPagamento, type Canal } from './db'
+import { db, agora, gerarSku, movimentar, registrarVenda, getConfig, setConfig, type Produto, type TipoVariacao, type FormaPagamento, type Canal } from './db'
 
 type P = Omit<Produto, 'id' | 'sku' | 'criadoEm' | 'atualizadoEm'> & {
   variacoes: { tipo: TipoVariacao; ml: number; preco: number; custo: number; entrada: number; minimo: number }[]
@@ -63,11 +63,11 @@ const clientes = [
   { nome: 'Carlos Henrique', telefone: '34993334455', instagram: '@carlosh', cidade: 'Araguari', preferencias: 'Gosta de decants para testar' },
 ]
 
-export async function carregarDemo() {
+async function cadastrarProdutos(lista: P[], obs: string) {
   const t = agora()
   const dia = 86400000
   const varIds: { id: number; produtoId: number; preco: number; tipo: TipoVariacao }[] = []
-  for (const p of produtos) {
+  for (const p of lista) {
     const { variacoes, ...dados } = p
     const pid = await db.produtos.add({ ...dados, sku: gerarSku(p.marca, p.nome), criadoEm: t - 40 * dia, atualizadoEm: t })
     for (const v of variacoes) {
@@ -75,10 +75,26 @@ export async function carregarDemo() {
         produtoId: pid, tipo: v.tipo, ml: v.ml, sku: gerarSku(p.marca, p.nome, v.ml, v.tipo), preco: v.preco, custo: 0,
         estoque: 0, estoqueMinimo: v.minimo, criadoEm: t, atualizadoEm: t,
       })
-      await movimentar({ variacaoId: vid, produtoId: pid, tipo: 'entrada', qtd: v.entrada + 3, custoUnit: v.custo, data: t - 35 * dia, obs: 'Compra inicial (demonstração)' })
+      await movimentar({ variacaoId: vid, produtoId: pid, tipo: 'entrada', qtd: v.entrada + 3, custoUnit: v.custo, data: t - 35 * dia, obs })
       varIds.push({ id: vid, produtoId: pid, preco: v.preco, tipo: v.tipo })
     }
   }
+  return varIds
+}
+
+/** Na primeira abertura (banco vazio), já deixa 3 perfumes de demonstração cadastrados. */
+export async function cadastroInicial() {
+  if (await getConfig('cadastroInicial', false)) return
+  await setConfig('cadastroInicial', true)
+  if ((await db.produtos.count()) > 0) return
+  const tres = ['Delilah Blanc', 'CK One', 'Scuderia Ferrari Black']
+  await cadastrarProdutos(produtos.filter((p) => tres.includes(p.nome)).map((p) => ({ ...p, tags: [...p.tags, 'demonstração'] })), 'Estoque inicial (demonstração, preço fictício)')
+}
+
+export async function carregarDemo() {
+  const t = agora()
+  const dia = 86400000
+  const varIds = await cadastrarProdutos(produtos, 'Compra inicial (demonstração)')
   await db.fornecedores.add({ nome: 'Importadora Exemplo', contato: 'Fornecedor de demonstração', telefone: '11999990000', criadoEm: t, atualizadoEm: t })
   const cids: number[] = []
   for (const c of clientes) cids.push(await db.clientes.add({ ...c, criadoEm: t - 30 * dia, atualizadoEm: t }))
